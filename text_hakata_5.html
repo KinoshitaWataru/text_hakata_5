@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InTEx: Interactive TExt gallery </title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans JP', sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background: #fafafa;
+            min-height: 100vh;
+            color: #222;
+            line-height: 1.7;
+        }
+        
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 50px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 12px;
+            font-size: 5rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 12px;
+            font-size: 16px;
+            letter-spacing: 0.1em;
+        }
+        
+        .credits {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+        .credits a {
+            color: #f8bbd9;
+            text-decoration: none;
+        }
+        .credits a:hover {
+            text-decoration: underline;
+        }
+        
+        .header-section {
+            background: linear-gradient(135deg, #4a1528 0%, #722f37 100%);
+            margin: -50px -50px 40px -50px;
+            padding: 40px 50px;
+            border-radius: 4px 4px 0 0;
+        }
+        
+            text-align: center;
+            margin-bottom: 40px;
+        }
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #333;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 13px;
+            padding: 10px 20px;
+            background: #fff;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            border: 1px solid #ddd;
+        }
+            border-color: #c00;
+            color: #c00;
+        }
+            content: '▶';
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: #c00;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 10px;
+            padding-left: 2px;
+        }
+        
+        /* アップロードセクション */
+        .upload-section {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            padding: 32px;
+            border-radius: 4px;
+            margin-bottom: 32px;
+        }
+        
+        .upload-section h2 {
+            color: #111;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .upload-group {
+            margin-bottom: 24px;
+        }
+        
+        .upload-label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 13px;
+        }
+        
+        .file-input, .text-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: #fff;
+            color: #222;
+            transition: border-color 0.2s;
+        }
+        
+        .file-input:hover, .text-input:hover,
+        .file-input:focus, .text-input:focus {
+            border-color: #999;
+            outline: none;
+        }
+        
+        .file-input::file-selector-button {
+            background: #333;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 13px;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: background 0.2s;
+        }
+        
+        .file-input::file-selector-button:hover {
+            background: #111;
+        }
+        
+        .process-button {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 14px 48px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            display: block;
+            margin: 32px auto 0;
+            transition: all 0.2s ease;
+        }
+        
+        .process-button:hover:not(:disabled) {
+            background: #333;
+        }
+        
+        .process-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* コンテンツセクション */
+        .content-section {
+            display: none;
+        }
+        
+        .gloss-info-banner {
+            background: #f8f8f8;
+            border-left: 3px solid #333;
+            padding: 14px 18px;
+            margin-bottom: 24px;
+            font-size: 13px;
+            color: #555;
+        }
+        
+        .gloss-info-banner strong {
+            color: #222;
+        }
+        
+        .gloss-info-banner a {
+            color: #333;
+            text-decoration: underline;
+        }
+        
+        .status-bar {
+            background: #f8f8f8;
+            padding: 14px 18px;
+            border-radius: 4px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+        
+        .status-info {
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-info span {
+            color: #111;
+            font-weight: 600;
+        }
+        
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #333;
+        }
+        
+        /* 連続再生コントロール */
+        .playback-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 32px;
+            gap: 12px;
+        }
+        
+        .play-all-button, .download-button {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .play-all-button:hover, .download-button:hover {
+            border-color: #333;
+            background: #333;
+            color: #fff;
+        }
+        
+        .play-all-button.playing {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+        
+        .play-all-button .button-icon, .download-button .button-icon {
+            font-size: 14px;
+        }
+        
+        /* 例文リスト */
+        .example-list {
+            margin-top: 24px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .example-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .example-list::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+        
+        .example-list::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+        
+        .example-item {
+            margin: 0;
+            padding: 20px 24px;
+            background: #fff;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            border-bottom: 1px solid #eee;
+            position: relative;
+        }
+        
+        .example-item:first-child {
+            border-top: 1px solid #eee;
+        }
+        
+        .example-item:hover {
+            background: #f8f8f8;
+        }
+        
+        .example-item.playing {
+            background: #f0f0f0;
+        }
+        
+        .example-number {
+            font-weight: 600;
+            color: #333;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+        
+        .speaker-name {
+            font-weight: 500;
+            color: #666;
+            font-size: 13px;
+            margin-left: 4px;
+        }
+        
+        .interlinear-container {
+            margin-bottom: 8px;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+        
+        .interlinear-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5em;
+        }
+        
+        .word-group {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-start;
+            margin-right: 0.5em;
+        }
+        
+        .original-word {
+            font-size: 16px;
+            color: #111;
+            font-weight: 500;
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+        
+        .gloss-word {
+            font-size: 13px;
+            color: #666;
+            font-variant: small-caps;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .gloss-clickable {
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 2px;
+            color: #333;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+        
+        .gloss-clickable:hover {
+            color: #000;
+        }
+        
+        .translation-text {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans JP', sans-serif;
+            white-space: normal;
+        }
+        
+        .play-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .example-item:hover .play-icon {
+            background: #333;
+            color: #fff;
+        }
+        
+        .example-item.playing .play-icon {
+            background: #333;
+            color: #fff;
+        }
+        
+        /* グロス吹き出し */
+        .gloss-tooltip {
+            position: fixed;
+            background: #111;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans JP', sans-serif;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 1000;
+            max-width: 280px;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+        
+        .gloss-tooltip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .gloss-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: #111 transparent transparent transparent;
+        }
+        
+        .gloss-tooltip-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        
+        /* オーディオプレーヤー */
+        #audioPlayer {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #111;
+            padding: 16px 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 16px;
+            color: #fff;
+            font-size: 13px;
+        }
+        
+        #audioPlayer.active {
+            display: flex;
+        }
+        
+        .audio-progress {
+            width: 160px;
+            height: 4px;
+            background-color: #444;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        
+        .audio-progress-bar {
+            height: 100%;
+            background: #fff;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        /* ステータスメッセージ */
+        .status-message {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            display: none;
+        }
+        
+        .status-message.info {
+            background: #f0f0f0;
+            color: #333;
+            display: block;
+        }
+        
+        .status-message.success {
+            background: #f0f0f0;
+            color: #333;
+            display: block;
+        }
+        
+        .status-message.error {
+            background: #fef2f2;
+            color: #991b1b;
+            display: block;
+        }
+        
+        /* Zenodo取得機能 */
+        .zenodo-section {
+            margin-top: 12px;
+            padding: 18px;
+            background: #f8f8f8;
+            border-radius: 4px;
+        }
+        .zenodo-section label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .zenodo-row {
+            display: flex;
+            gap: 8px;
+        }
+        .zenodo-input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: #fff;
+            color: #222;
+            transition: border-color 0.2s;
+        }
+        .zenodo-input:focus {
+            outline: none;
+            border-color: #999;
+        }
+        .zenodo-input::placeholder {
+            color: #aaa;
+        }
+        .zenodo-btn {
+            padding: 10px 20px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .zenodo-btn:hover {
+            background: #111;
+        }
+        .zenodo-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .zenodo-status {
+            font-size: 12px;
+            margin-top: 10px;
+            color: #666;
+        }
+        .zenodo-status.success {
+            color: #166534;
+        }
+        .zenodo-status.error {
+            color: #991b1b;
+        }
+        .manual-url-section {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .manual-url-section label {
+            color: #888 !important;
+        }
+        .manual-url-textarea {
+            width: 100%;
+            height: 100px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+            resize: vertical;
+            background: #fff;
+            color: #222;
+            transition: border-color 0.2s;
+        }
+        .manual-url-textarea:focus {
+            outline: none;
+            border-color: #999;
+        }
+        .manual-url-textarea::placeholder {
+            color: #aaa;
+        }
+        .manual-url-count {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+        .manual-url-count.has-urls {
+            color: #166534;
+        }
+        
+        /* small text */
+        small {
+            color: #888 !important;
+            font-size: 12px;
+        }
+        
+        /* フォントサイズ調整コントロール */
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f8f8;
+            padding: 12px 18px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+        }
+        
+        .font-size-label {
+            font-size: 13px;
+            color: #555;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        
+        .font-size-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .font-size-btn:hover {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+        
+        #titleSizeSlider {
+            width: 120px;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #ddd;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        #titleSizeSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #333;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        #titleSizeSlider::-webkit-slider-thumb:hover {
+            background: #111;
+        }
+        
+        #titleSizeSlider::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: #333;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .font-size-display {
+            font-size: 12px;
+            color: #888;
+            min-width: 45px;
+        }
+        
+        /* 背景画像プレビュー */
+        .header-image-preview {
+            margin-top: 10px;
+            max-width: 200px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .header-image-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* 背景画像変更ボタン */
+        .header-image-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .header-image-btn:hover {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+        }
+        
+        /* ヘッダー背景画像対応 */
+        .header-section.has-bg-image {
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
+        }
+        
+        .header-section.has-bg-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .header-section.has-bg-image h1,
+        .header-section.has-bg-image .subtitle,
+        .header-section.has-bg-image .credits {
+            position: relative;
+            z-index: 1;
+        }
+        
+        audio {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1 id="pageTitle" style="font-size: 2.5rem;">博多方言の自然談話：その５</h1>
+            <div class="subtitle" id="pageSubtitle" style="font-size: 25px;">博多の遊び１</div>
+            <div class="credits">© InTEx: Interactive Text Gallery Generator for Field Linguists | DOI: <a href="https://doi.org/10.5281/zenodo.16732543" target="_blank">10.5281/zenodo.16732543</a></div>
+        </div>
+        
+        
+        
+        <!-- アップロードセクション -->
+        
+        
+        <!-- コンテンツセクション -->
+        <div class="content-section" id="contentSection" style="display: block;">
+            <div class="gloss-info-banner">
+                <strong>グロスをクリックすると、和訳が表示されます</strong>
+                （<a href="https://michinorishimoji.github.io/searchgloss/" target="_blank">SearchGloss</a>に基づくグロス辞書を内蔵）
+            </div>
+            
+            <!-- タイトルフォントサイズ調整 -->
+            <div class="font-size-control">
+                <label class="font-size-label">タイトルサイズ:</label>
+                <button class="font-size-btn" onclick="adjustTitleSize(-0.5)">−</button>
+                <input type="range" id="titleSizeSlider" min="1" max="8" step="0.5" value="2.5" onchange="setTitleSize(this.value)" oninput="setTitleSize(this.value)">
+                <button class="font-size-btn" onclick="adjustTitleSize(0.5)">+</button>
+                <span id="titleSizeDisplay" class="font-size-display">2.5rem</span>
+            </div>
+            
+            <!-- サブタイトルフォントサイズ調整 -->
+            <div class="font-size-control">
+                <label class="font-size-label">サブタイトルサイズ:</label>
+                <button class="font-size-btn" onclick="adjustSubtitleSize(-1)">−</button>
+                <input type="range" id="subtitleSizeSlider" min="10" max="32" step="1" value="25" onchange="setSubtitleSize(this.value)" oninput="setSubtitleSize(this.value)">
+                <button class="font-size-btn" onclick="adjustSubtitleSize(1)">+</button>
+                <span id="subtitleSizeDisplay" class="font-size-display">25px</span>
+            </div>
+            
+            <!-- 背景画像変更 -->
+            <div class="font-size-control">
+                <label class="font-size-label">背景画像:</label>
+                <label class="header-image-btn">
+                    <input type="file" id="headerImageChange" accept="image/*" style="display: none;" onchange="changeHeaderImage(this)">
+                    📷 画像を変更
+                </label>
+                <button class="font-size-btn" style="width: auto; padding: 0 12px;" onclick="removeHeaderImage()">✕ 削除</button>
+            </div>
+            
+            <div class="status-bar">
+                <div class="status-info">
+                    <div class="status-indicator"></div>
+                    ステータス: <span id="statusText">準備完了</span>
+                </div>
+                <div class="status-info">
+                    例文数: <span id="exampleCount">59</span>
+                </div>
+            </div>
+            
+            <div class="playback-controls">
+                <button id="playAllBtn" class="play-all-button" style="display: none;">
+                    <span class="button-icon">▶</span>
+                    <span class="button-text">全体音声を再生</span>
+                </button>
+                <button id="downloadBtn" class="download-button">
+                    <span class="button-icon">⬇</span>
+                    <span class="button-text">HTMLをダウンロード</span>
+                </button>
+            </div>
+            
+            <div class="example-list" id="exampleList"></div>
+        </div>
+        
+        <!-- オーディオプレーヤー -->
+        <div id="audioPlayer" class="">
+            <span>再生中：</span>
+            <span id="currentExample">例文 (59)</span>
+            <div class="audio-progress">
+                <div class="audio-progress-bar" id="progressBar" style="width: 0%;"></div>
+            </div>
+        </div>
+        
+        <audio id="audio" crossorigin="anonymous" src="https://zenodo.org/api/records/18164553/files/135_NY_ない_なあい_その_かみで_こお_するぐらいよ.wav/content?download=1"></audio>
+        
+        <!-- グロス吹き出し -->
+        <div class="gloss-tooltip" id="glossTooltip">
+            <div class="gloss-tooltip-content">
+                <div class="gloss-tooltip-title" id="glossTitle"></div>
+                <div id="glossDescription"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+                    // 埋め込まれたデータ
+                    window.embeddedData = {
+                        examples: [{"id":1,"speaker":"NY","original":"aa sore=wa nan=te juw-ru dai=jar-ta=ka wakar-a-n=kedo=ne","gloss":"INTJ それ=TOP 何=QUOT 言う-NPST 題=COP-PST=DUB 分かる-THM-NEG=ADVRS=SFP","japanese":"あー、それはなんていう題だったか分からないけどね。","originalSpaced":"ああ それわ なんて ゆう だいやったか わからんけどね"},{"id":2,"speaker":"NY","original":"asob-ru=to=a nawatobi=jar=ne nawatobi sore=to gomutobi","gloss":"遊ぶ-NPST=FN=TOP 縄跳び=COP:NPST=SFP 縄跳び それ=COM ゴム跳び","japanese":"遊ぶのは縄跳びだね、縄跳び。それとゴム跳び。","originalSpaced":"あそぶとあ なわとびやね なわとび それと ごむとび"},{"id":3,"speaker":"NY","original":"ken koko=kara koko=kara mimi=no sita mimi=no ue kore koo taka-ku nar-ru=to","gloss":"CONJ ここ=ABL ここ=ABL 耳=GEN 下 耳=GEN 上 これ こう 高い-ADV なる-NPST=FN","japanese":"だから、ここから、ここから、耳の下、耳の上、これ、こう、高くなるの。","originalSpaced":"けん ここから ここから みみの した みみの うえ これ こお たかく なると"},{"id":4,"speaker":"NY","original":"gomu","gloss":"ごむ","japanese":"ゴム","originalSpaced":"ごむ"},{"id":5,"speaker":"NY","original":"agar-ru=to si-te un gomutobi","gloss":"上がる-NSPT=FN する-SEQ RESP ゴム跳び","japanese":"あがるの。（こう）して、うん。ゴム跳び。","originalSpaced":"あがっと して うん ごむとび"},{"id":6,"speaker":"NY","original":"un hanare-te","gloss":"RESP 離れる-SEQ","japanese":"うん、離れて。","originalSpaced":"うん はなれて"},{"id":7,"speaker":"NY","original":"sosite hasir-te ki-te=ne de X toko=kara dandan taka-ku nar-ru=to mimi=no sita","gloss":"CONJ 走る-SEQ 来る-SEQ=SFP CONJ X FN=ABL だんだん 高い-ADV なる-NPST=FN 耳=GEN 下","japanese":"そして、走ってきてね。で、（低い）ところからだんだん高くなるの。耳の（下まで）。","originalSpaced":"そして はしって きてね で X とこから だんだん たかく なると みみの し"},{"id":8,"speaker":"NY","original":"gomutobi ano sore=to nawatobi=ne","gloss":"ゴム跳び FIL それ=COM 縄跳び=SFP","japanese":"ゴム跳び、それと縄跳びね。","originalSpaced":"ごむとび あの それと なわとびね"},{"id":9,"speaker":"NY","original":"hoite doko=ka sore=to kankeri=ne","gloss":"CONJ どこ=INDEF それ=COM 缶蹴り=SFP","japanese":"そして、どこか。それと缶蹴りね。","originalSpaced":"ほいて どっか それと かんけりね"},{"id":10,"speaker":"NY","original":"hottara sono kan=ga na-i wake=tai sono toki=mo kitjoohin=jo ano kanzume sosite taka-sa=ga ir-ru=mon=ne ano kan=o ker-ru=to=jar=ken hiku-i=to=wa ik-a-n=mon kono gurai","gloss":"CONJ その 缶=NOM 無い-ADN FN=CRTN その FN=ADD 貴重品=SFP FIL 缶詰 CONJ 高い-NLZ=NOM いる-NPST=SFP=SFP FIL 缶=ACC 蹴る-NPST=FN=COP=CSL 低い-ADN=FN=TOP 行く-THM-NEG=SFP この FN","japanese":"そしたら、その、缶が無いわけだよ。そのときも、貴重品だから。そして、高さがいるものね。あのー、缶を蹴るんだから、低いのはいけないもの。このくらい。","originalSpaced":"ほいったら その かんが ない わけたい その ときも きちょおひんよ あの かんづめ そって たかさが いるもんね あの かんお けるっちゃけん ひくいとわ いかんもん この ぐらい"},{"id":11,"speaker":"NY","original":"ken moo sono kaer-ru toki=i sono kan=o doko=ni kakus-i-te ik-ru=ka=ga=ne taihen=jar-ta","gloss":"CONJ もう その 帰る-NPST FN=DAT その 缶=ACC どこ=DAT 隠す-THM-SEQ 行く-NPST=Q=NOM=SFP 大変=COP-PST","japanese":"だから、その帰る時にその缶をどこに隠していくかがね、大変だった。","originalSpaced":"け もお その かえる ときい その かんお どこに かくして いくかがね たいへんやった"},{"id":12,"speaker":"NY","original":"mot-te kaer-roo=to=a omow-i-jor-a-n=jar-ta=ne sono hora minna=no kjootuu=no are=jar=ken=ne","gloss":"持つ-SEQ 帰る-INT=QUOT=TOP 思う-THM-PROG-THM-NEG=COP-PST=SFP その ほら 皆=GEN 共通=GEN あれ=COP:NPST=CSL=SFP","japanese":"持って帰ろうと（は）思っていなかったねえ。そのほら、みんなの共通のあれ（缶）だからねえ。","originalSpaced":"もって かえろおとあ おもいよらんやったねえ その ほら みんなの きょおつうの あれやけんねえ"},{"id":13,"speaker":"NY","original":"un doko=i naos-i-te juk-ru=kaina=jar-ta=ne","gloss":"RESP どこ=DAT 片づける-THM-SEQ 行く-NPST=DUB=COP-PST=SFP","japanese":"うん、どこに片づけていくかだったね。","originalSpaced":"うん どこい なおして ゆっかいなあやったねえ"},{"id":14,"speaker":"NY","original":"hotte ano tiisa-i kodomo ture-te ik-roo=ga onigokko=toka=ne","gloss":"CONJ FIL 小さい-NPST こども 連れる-SEQ 行く-INFR=SFP 鬼ごっこ=EXM=SFP","japanese":"そして、あのー、小さい子供連れて行くだろう。鬼ごっことかね。","originalSpaced":"ほっで あのお ちいさい こども つれて いこおが おにごっことかね"},{"id":15,"speaker":"NY","original":"hottara kono hito=a aburamusi=jo=tte iw-i-jor-ta=to=tai hora oni=ni=mo nar-a-n=kedo=ne","gloss":"CONJ この 人=TOP アブラムシ=SFP=QUOT 言う-THM-PROG-PST=FN=CRTN DSC 鬼=DAT=ADD なる-THM-NEG=ADVRS=SFP","japanese":"そしたら、この人（付いてきた子供）はアブラムシよって言っていたんだよ。ほら、鬼にもならないけどね。","originalSpaced":"ほったら この ひとあ あぶらむしよって いいよったったい ほら おににも ならんけどね"},{"id":16,"speaker":"NY","original":"hottara sore=a tuk-te ku-ru=to=tai sono hito=ga moo tuk-te ki-tara wakar-ru=jar na-i doko kakure-jor-ru=ka sogen=jar-ta=to=tai=ne sore=ga dare=ka ture-te ik-a-na=ne asob-rare-n wake=jo","gloss":"CONJ それ=TOP 付く-SEQ 来る-NPST=FN=CRTN その 人=NOM INTJ 付く-SEQ 来る-COND 分かる-NPST=COP 無い-NPST どこ 隠れる-PROG-NPST=Q そう=COP-PST=FN=CRTN=SFP それ=NOM 誰=INDEF 連れる-SEQ 行く-THM-NEG:COND=SFP 遊ぶ-POT-NEG FN=SFP","japanese":"そしたら、もちろん付いてくるんだよその人が。もー、付いてきたら分かるじゃないどこ（に）隠れているか。その通りだったんだよね。それが、誰か連れて行かないとね、遊べないわけよ。","originalSpaced":"ほったら そら ついて くるったい その ひとが もお ついて きたら わかるや ない どこ かくれよおか そげんやったったいね それが だれか つれて いかなね あそべん わけよ"},{"id":17,"speaker":"NY","original":"mukasi=wa","gloss":"昔=TOP","japanese":"昔は。","originalSpaced":"むかしわ"},{"id":18,"speaker":"NY","original":"unun","gloss":"RESP","japanese":"うんうん。","originalSpaced":"うんうん"},{"id":19,"speaker":"NY","original":"hoiken hora XXX-san=ga XXX-kun=ga otoko=no hito=a koo gomu=de paan=tto ut-ru=to=jar-ta=to=tai otoko=no hito=wa=ne","gloss":"CONJ DSC XXX-TTL=NOM XXX-君=NOM 男=GEN 人=TOP こう ゴム=INST ぱあん=QUOT 打つ-NPST=FN=COP-PST=FN=CRTN 男=GEN 人=TOP=SFP","japanese":"だから、ほら、XXXさんが、XXXくんが、男の人はこうゴムでパーンと打つのだったんだよ。男の人はね。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"ほいけん ほら XXXさんが XXXくんが おとこの ひとあ こお ごむで ぱあんと うつとやったったい おとこの ひとわね"},{"id":20,"speaker":"NY","original":"tara XXX-kun=ga=ne akatjan=ba onbu si-te ku-ru=ken s-rare-n=tte juw-ta=to=tai kogen ut-ru=to=ga=ne","gloss":"CONJ XXX-君=NOM=SFP 赤ちゃん=ACC おんぶ する-SEQ 来る-NPST=CSL する-POT-NEG=QUOT 言う-PST=FN=CRTN こう 打つ-NPST=FN=NOM=SFP","japanese":"そしたら、XXXくんが赤ちゃんをおんぶしてくるから、できないって言ったんだよ。こう（ゴムを）打つのがね。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"た XXXくんがね あかちゃんば おんぶ して くるけん されんって ゆうたったい こげん うつとがね"},{"id":21,"speaker":"NY","original":"XXX-san=ga sogen iw-i-jor-ta=jo","gloss":"XXX-TTL=NOM そう 言う-THM-PROG-PST=SFP","japanese":"XXXさんがそう言っていたよ。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"XXXさんが そげん いいよったよ"},{"id":22,"speaker":"NY","original":"un un atasi=mo XXX-san onbu si-te=ne anoo","gloss":"RESP RESP 私=ADD XXX-TTL おんぶ する-SEQ=SFP FIL","japanese":"うん、あたしもXXXさんおんぶしてね、あの。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"うん ううん あたしも XXXさん おんぶ してね あのお"},{"id":23,"speaker":"NY","original":"XXX-san=gata=no X tetubasigo=tai okuzjoo moo onbu si-te agar-ta=tai=ne tara sotti=no okaasan bikkuri si-tjar-ta maa atasi=mo inotigake","gloss":"XXX-TTL=FN=GEN X 鉄梯子=CRTN 屋上 INTJ おんぶ する-SEQ 上がる-PST=CRTN=SFP CONJ そっち=GEN お母さん びっくり する-HON:PERF-PST INTJ 私=ADD 命がけ","japanese":"XXXさんところのX、鉄梯子だよ。屋上。もう、おんぶして上がったんだよね。そしたら、そっちのお母さんびっくりされて、まあ私も命がけ。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"XXXさんがたの X てつばしごたい おくじょお もお おんぶ して あがったたいね だ そっちの おかあさん びっくり しちゃった まあ あたしも いのちが"},{"id":24,"speaker":"NY","original":"tetubasigo massugu=no=jo otooto=ba onbu si-te=kara onbu=tte juw-ru=ka himo=jar na-i=jo","gloss":"鉄梯子 まっすぐ=GEN=SFP 弟=ACC おんぶ する-SEQ=ABL おんぶ=QUOT 言う-NPST=DUB 紐=COP 無い-NPST=SFP","japanese":"てつばし（鉄梯子）、真っ直ぐのよ。弟をおんぶしてから。おんぶっていっても紐じゃないよ。","originalSpaced":"てつばし まっすぐのよ おとおとば おんぶ してか おんぶって ゆうか ひもや ないよ"},{"id":25,"speaker":"NY","original":"otooto=mo oboe-tor-ru=jo sono hanasi si-tara","gloss":"弟=ADD 覚える-PERF-NPST=SFP その 話 する-COND","japanese":"弟も覚えているよその話したら。","originalSpaced":"おとおとも おぼえとおよ その はなし したら"},{"id":26,"speaker":"NY","original":"moo atasi omow-i+das-i-temo zo=tto minna=ga agar-ru=ken atasi=mo aga-ru=kedo=sa","gloss":"INTJ 私 思う-THM+出す-THM-ADVRS ONM=QUOT 皆=NOM 上がる-NPST=CSL 私=ADD 上がる-NPST=ADVRS=SFP","japanese":"もう、私思い出してもぞっと（する）。みんなが上がるから私も上げるけどさ。","originalSpaced":"もお あたし おもいだしても ぞっと みんなが あがるけん あたしも あがるけどさあ"},{"id":27,"speaker":"NY","original":"sore=jar-ta moo otooto=mo oboe-tor-ru=jo","gloss":"それ=COP-PST INTJ 弟=ADD 覚える-PERF-NPST=SFP","japanese":"それだった。もう。弟も覚えているよ。","originalSpaced":"それやった もお おとおとも おぼえとおよ"},{"id":28,"speaker":"NY","original":"sogen hora ken otooto=mo hissi=jar-ta=roo=ne","gloss":"そう DSC CONJ 弟=ADD 必死=COP-PST=INFR=SFP","japanese":"そうほら。だから、弟も（しがみつくのに）必死だっただろうね。","originalSpaced":"そげん ほら けん おとおとも ひっしやったろおね"},{"id":29,"speaker":"NY","original":"hora ture-te ik-a-na=ne asobi ik-rare-n=mon=ne","gloss":"DSC 連れる-SEQ 行く-THM-NEG:COND=SFP 遊び 行く-POT-NEG=SFP=SFP","japanese":"ほら、（子供を）連れて行かないとね。遊び（に）行けないものね。","originalSpaced":"ほら つれて いかなね あそび いかれんもんね"},{"id":30,"speaker":"NY","original":"hotte okappa=jar-roo=ga mukasi=a sojaken taoru=de kami=ba koo si-tok-a-na anoo me=o tuk-ru=tte juw-te akatjan=ga","gloss":"CONJ おかっぱ=COP-INFR=SFP 昔=TOP CONJ タオル=INST 紙=ACC こう する-ANT:PERF-THM-NEG:COND FIL 目=ACC 突く-NPST=QUOT 言う-SEQ 赤ちゃん=NOM","japanese":"そして、おかっぱだろう、昔は。だから、タオルで髪をこうしておかないと、あのー、目を付くっていって。赤ちゃんが。","originalSpaced":"ほって おかっぱやろおが むかしゃ そいけん たおるで かみば こう しとかな あのお めお つくって ゆうて あかちゃんが"},{"id":31,"speaker":"NY","original":"ken taoru=de agena sjare-ta nekkatiihu=jara na-i=jo","gloss":"CONJ タオル=INST あんな 洒落る-NPST ネッカチーフ=EXM 無い-NPST=SFP","japanese":"だから、タオルで、あんな洒落たネッカチーフとか無いよ。","originalSpaced":"け たおるで あげな しゃれた ねっかちーふやら ないよ"},{"id":32,"speaker":"NY","original":"ano me=o tuk-roo=ga kaminoke=de","gloss":"FIL 目=ACC 突く-INFR=SFP 髪の毛=INST","japanese":"あの、目を突くだろう。髪の毛で。","originalSpaced":"あの めお つこうが かみのけで"},{"id":33,"speaker":"NY","original":"de toozinonbu=jar=mon=ne","gloss":"CONJ 唐人おんぶ=COP:NPST=SFP=SFP","japanese":"で、「唐人おんぶ」だものね。","originalSpaced":"で とおじんおんぶやもんね"},{"id":34,"speaker":"NY","original":"toozin toozin=te juw-ru=ne ano onbu su-ru ano tanzen=no joo-na=to=jar=mon=ne ano wata=no hair-ta joo-na","gloss":"唐人 唐人=QUOT 言う-NPST=SFP FIL おんぶ する-NPST FIL 丹前=GEN 様-ADN=FN=COP:NPST=SFP=SFP FIL 綿=NOM 入る-PST 様-ADN","japanese":"唐人。唐人って言うね。あの、おんぶする。あの、丹前のようなのだものね。あの、綿の入ったような。","originalSpaced":"とおじん とおじんて ゆうね あのお おんぶ する あの たんぜんの よおなとやもんね あのお わたの はいった よおな"},{"id":35,"speaker":"NY","original":"sorede toozi=no un toozin=tte iw-i-jor-ta=kedo","gloss":"CONJ 唐人=GEN RESP 唐人=QUOT 言う-THM-PROG-PST=ADVRS","japanese":"それで、唐人の。うん、唐人って言っていたけど。","originalSpaced":"それで とおじんの うん とおじんて いいよったけど"},{"id":36,"speaker":"NY","original":"sojaken jappa anoo too tjuugoku=kara ki-ta=to=jar-roo=ka","gloss":"CONJ やっぱり FIL 唐 中国=ABL 来る-PST=FN=COP-INFR=DUB","japanese":"だからやっぱり、あのー、唐。中国から来たんだろうか。","originalSpaced":"そいけん やっぱ あのお とお ちゅうごっから きたちゃろおか"},{"id":37,"speaker":"NY","original":"un","gloss":"RESP","japanese":"うん。","originalSpaced":"うん"},{"id":38,"speaker":"NY","original":"hotte ano waka-i onna=no hito=no ko-rassjar-ru=ken mame=ba das-roo=ga","gloss":"CONJ FIL 若い-ADN 女=GEN 人=NOM 来る-HON-NPST=CSL 豆=ACC 出す-INFR=SFP","japanese":"それで、若い女の人がいらっしゃるから、豆を出すだろう。","originalSpaced":"ほいて あの わかい おんなの ひとの こらっしゃあけん まめば だそおが"},{"id":39,"speaker":"NY","original":"kore toonomame=jo=tte juw-ru=to=tai toonomame=te nan=des-ru=ka=tte iw-rassjar-ru=ken","gloss":"これ 唐の豆=SFP=QUOT 言う-NPST=FN=CRTN 唐の豆=QUOT 何=COP:POL-NPST=Q=QUOT 言う-HON-NPST=CSL","japanese":"これ唐の豆よって言うんだよ。唐の豆って何ですかって言いなさるから","originalSpaced":"これ とおのまめよって ゆうったい とおのまめって なんですかって いわっしゃあけん"},{"id":40,"speaker":"NY","original":"toonomame=mo sir-a-n=to=tte","gloss":"唐の豆=ADD 知る-THM-NEG=FN=QUOT","japanese":"唐の豆も知らないのって。","originalSpaced":"とおのまめも しらんとって"},{"id":41,"speaker":"NY","original":"de doo kak-ru=n=des-ru=ka=tte iw-rassjar-ru=to=tai hoiken toozin=no toonomame=jar-roo=mon=ne tjuugoku=kara ki-ta=to=jar-roo=mon","gloss":"CONJ どう 書く-NPST=FN=COP:POL-NPST=Q=QUOT 言う-HON-NPST=FN=CRTN CONJ 唐人=GEN 唐の豆=COP-INFR=SFP=SFP 中国=ABL 来る-PST=FN=COP-INFR=SFP","japanese":"で、どう書くんですかって言いなさるんだよ。だから、唐人の、唐の豆だろう。中国から来たんだろう。","originalSpaced":"で どお かくんですかって いわっしゃったい ほいけん とおじんの とおのまめやろおもんね ちゅうごくから きたっちゃろおもん"},{"id":42,"speaker":"NY","original":"soramame=tai toonomame=tte","gloss":"ソラマメ=CRTN 唐の豆=QUOT","japanese":"ソラマメだよ。唐の豆って。","originalSpaced":"そらまめたい とおのまめって"},{"id":43,"speaker":"NY","original":"ija ir-tjar-ru=to toonomame=tte juw-ru=mon=ne","gloss":"REPS 煎る-PERF-NPST=FN 唐の豆=QUOT 言う-NPST=SFP=SFP","japanese":"いや、煎ってあるの。唐の豆って言うものね。","originalSpaced":"いや いっちゃあと とおのまめって ゆうもんね"},{"id":44,"speaker":"NY","original":"toonomame=tte de kore nan=des-ru=ka=tte maa sir-a-n=to toonomame=ba=tte juw-tara=sa","gloss":"唐の豆=QUOT CONJ これ 何=COP:POL-NPST=Q=QUOT INTJ 知る-THM-NEG=FN 唐の豆=ACC=QUOT 言う-COND=SFP","japanese":"唐の豆って。それで、（若い女の子たちが）これ何ですかって。まあ、知らないの唐の豆をって（私が）言ったらさ","originalSpaced":"とおのまめって で これ なんですかって まあ しっと..しらんと とおのまめばって ゆうたらさあ"},{"id":45,"speaker":"NY","original":"dogen kak-ru=to=des-ru=ka=tte iw-rassjar-ru=to=tai dogen kak-ru=to=kaina","gloss":"どう 書く-NPST=FN=COP:POL-NPST=Q=QUOT 言う-HON-NPST=FN=CRTN どう 書く-NPST=FN=DUB","japanese":"どう書くのですかって（若い女の子が）おっしゃるんだよ。どう書くのかな。","originalSpaced":"どげん かくとですかって いわっしゃったい どげん かくとかいな"},{"id":46,"speaker":"NY","original":"hoiken toonomame=jar na-i=tte juw-ta=to=tai matigai na-i=jo=ne doose nan=detja tjuugoku=kara ki-tor-ru=kusa=ne","gloss":"CONJ 唐の豆=COP 無い-NPST=QUOT 言う-PST=FN=CRTN 間違い 無い-NPST=SFP=SFP どうせ 何=INDEF 中国=ABL 来る-PERF-NPST=CRTN=SFP","japanese":"だから、唐の豆じゃない（か）って言ったんだよ。間違い無いよね。どうせ何でも中国から来ているよね。","originalSpaced":"ほいけん とおのまめや ないって ゆうたったい まちがい ないよねえ どおせ なんでちゃ ちゅうごくから きとおくさねえ"},{"id":47,"speaker":"NY","original":"sogen=jo","gloss":"そんな=SFP","japanese":"その通りだよ。","originalSpaced":"そげんよ"},{"id":48,"speaker":"NY","original":"ija sore=a otoko=jar=mon koma=jara se-n=mon=ne ajatori=toka kisekaeningjoo=ka=jar na-i","gloss":"RESP それ=TOP 男=COP:NPST=SFP 独楽=EXM する-NEG=SFP=SFP あやとり=EXM 着せ替え人形=DUB=COP 無い-NPST","japanese":"いやそれは男だよ。独楽とかしないものねえ。あやとりか着せ替え人形かじゃない。","originalSpaced":"いや そらあ おとこやもん こまやら せんもんねえ あやとりとか きせかえにんぎょおかや ない"},{"id":49,"speaker":"NY","original":"kisekaeningjoo=te juw-temo kami=jar=mon=ne","gloss":"着せ替え人形=QUOT 言う-ADVRS 紙=COP:NPST=SFP=SFP","japanese":"着せ替え人形って言っても紙だものね。","originalSpaced":"きせかえにんぎょおって ゆっても かみやもんね"},{"id":50,"speaker":"NY","original":"un soo=jo e=o kak-tjar-ru=to hotte koko koo hasam-ru=ttjan=ne","gloss":"RESP そう=SFP 絵=ACC 描く-BEN-NPST=FN CONJ ここ こう 挟む-NPST=SFP=SFP","japanese":"うんそうよ。絵を描いてあげるの。で、ここ。こう挟むんだよね。","originalSpaced":"うん そおよ えお かいちゃあと ほっで ここ こお はさむっちゃんね"},{"id":51,"speaker":"NY","original":"un kami=no ningjoo=jo","gloss":"RESP 紙=GEN 人形=SFP","japanese":"うん。紙の人形よ。","originalSpaced":"うん か…かみの にんぎょおよ"},{"id":52,"speaker":"NY","original":"hotte sjurui=wa iroiro ar-ru=jo jappa sukaato=toka de koo hora hoso-i are=ga tuk-tor-ru=ke sore=de koo hasam-ru=to sore","gloss":"CONJ 種類=TOP 色々 ある-NPST=SFP やっぱり スカート=EXM CONJ こう DSC 細い-ADN あれ=NOM 付く-PERF-NPST=CSL それ=INST こう 挟む-NPST=FN それ","japanese":"それで、種類は色々あるよ、やっぱりスカートとか。で、こう、細いあれが付いているから、それでこう挟むの。それ。","originalSpaced":"ほっで しゅるいわ いろいろ あるよ やっぱ すかーととか で こお ほら ほそおい あれが ついとおけ それで こお はさむと それ"},{"id":53,"speaker":"NY","original":"kake-ru=to","gloss":"掛ける-NPST=FN","japanese":"掛けるの。","originalSpaced":"かけると"},{"id":54,"speaker":"NY","original":"sore","gloss":"それ","japanese":"それ。","originalSpaced":"それ"},{"id":55,"speaker":"NY","original":"watasi XXX-san=gata ik-te si-jor-ta un sore=jar-ta","gloss":"私 XXX-TTL=FN 行く-SEQ する-PROG-PST RESP それ=COP-PST","japanese":"私、XXXさんところ（に）行って（着替え人形）していた。うん、それだった。（プライバシー保護のためXXX。音声データは削除。）","originalSpaced":"わたし XXXさんがた いって しよった うん それやった"},{"id":56,"speaker":"NY","original":"sore=jar-ta","gloss":"それ=COP-PST","japanese":"それだった。","originalSpaced":"それやった"},{"id":57,"speaker":"NY","original":"sojaken ima=no=ne ningjoo mi-tara urajamasi-i=to kaw-i-ta-i=to=jo atasi=mo anoo ie=no=to=jara ar-roo=ga","gloss":"CONJ 今=GEN=SFP 人形 見る-COND 羨ましい-NPST=FN 買う-THM-DES-NPST=FN=SFP 私=ADD FIL 家=GEN=FN=EXM ある-INFR=SFP","japanese":"そして今の人形見たら羨ましいの。買いたいのよ私も。あのー、家のものとかあるだろう。","originalSpaced":"そやけん いまのね にんぎょお みたら うらやましいと かいたいとよ あたしも あのお いえのとやら あろおが"},{"id":58,"speaker":"NY","original":"un kaw-i-ta-i=na=to omow-ru=ne","gloss":"RESP 買う-THM-DES-NPST=SFP=QUOT 思う-NPST=SFP","japanese":"うん、（人形を）買いたいなあと思うね。","originalSpaced":"うん かいたいなあと おもうねえ"},{"id":59,"speaker":"NY","original":"na-i na-i sono kami=de koo su-ru=gurai=jo","gloss":"無い-NPST 無い-NPST FIL 紙=INST こう する-NPST=くらい=SFP","japanese":"無い無い。その、紙でこうするぐらいよ。","originalSpaced":"ない なあい その かみで こお するぐらいよ"}],
+                        audioUrls: ["https://zenodo.org/api/records/18164553/files/077_NY_ああ_それわ_なんて_ゆう_だいやったか_わからんけどね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/078_NY_あそぶとあ_なわとびやね_なわとび_それと_ごむとび.wav/content?download=1","https://zenodo.org/api/records/18164553/files/079_NY_けん_ここから_ここから_みみの_した_みみの_うえ_これ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/080_NY_ごむ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/081_NY_あがっと_して_うん_ごむとび.wav/content?download=1","https://zenodo.org/api/records/18164553/files/082_NY_うん_はなれて.wav/content?download=1","https://zenodo.org/api/records/18164553/files/083_NY_そして_はしって_きてね_で_X_とこから_だんだん_たかく.wav/content?download=1","https://zenodo.org/api/records/18164553/files/084_NY_ごむとび_あの_それと_なわとびね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/085_NY_ほいて_どっか_それと_かんけりね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/086_NY_ほいったら_その_かんが_ない_わけたい_その_ときも_きち.wav/content?download=1","https://zenodo.org/api/records/18164553/files/087_NY_け_もお_その_かえる_ときい_その_かんお_どこに_かくし.wav/content?download=1","https://zenodo.org/api/records/18164553/files/088_NY_もって_かえろおとあ_おもいよらんやったねえ_その_ほら_み.wav/content?download=1","https://zenodo.org/api/records/18164553/files/089_NY_うん_どこい_なおして_ゆっかいなあやったねえ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/090_NY_ほっで_あのお_ちいさい_こども_つれて_いこおが_おにごっ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/091_NY_ほったら_この_ひとあ_あぶらむしよって_いいよったったい.wav/content?download=1","https://zenodo.org/api/records/18164553/files/092_NY_ほったら_そら_ついて_くるったい_その_ひとが_もお_つい.wav/content?download=1","https://zenodo.org/api/records/18164553/files/093_NY_むかしわ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/094_NY_うんうん.wav/content?download=1","https://zenodo.org/api/records/18164553/files/095_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/096_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/097_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/098_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/099_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/100_NY_てつばし_まっすぐのよ_おとおとば_おんぶ_してか_おんぶっ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/101_NY_おとおとも_おぼえとおよ_その_はなし_したら.wav/content?download=1","https://zenodo.org/api/records/18164553/files/102_NY_もお_あたし_おもいだしても_ぞっと_みんなが_あがるけん.wav/content?download=1","https://zenodo.org/api/records/18164553/files/103_NY_それやった_もお_おとおとも_おぼえとおよ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/104_NY_そげん_ほら_けん_おとおとも_ひっしやったろおね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/105_NY_ほら_つれて_いかなね_あそび_いかれんもんね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/106_NY_ほって_おかっぱやろおが_むかしゃ_そいけん_たおるで_かみ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/107_NY_け_たおるで_あげな_しゃれた_ねっかちーふやら_ないよ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/108_NY_あの_めお_つこうが_かみのけで.wav/content?download=1","https://zenodo.org/api/records/18164553/files/109_NY_で_とおじんおんぶやもんね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/110_NY_とおじん_とおじんて_ゆうね_あのお_おんぶ_する_あの_た.wav/content?download=1","https://zenodo.org/api/records/18164553/files/111_NY_それで_とおじんの_うん_とおじんて_いいよったけど.wav/content?download=1","https://zenodo.org/api/records/18164553/files/112_NY_そいけん_やっぱ_あのお_とお_ちゅうごっから_きたちゃろお.wav/content?download=1","https://zenodo.org/api/records/18164553/files/113_NY_うん.wav/content?download=1","https://zenodo.org/api/records/18164553/files/114_NY_ほいて_あの_わかい_おんなの_ひとの_こらっしゃあけん_ま.wav/content?download=1","https://zenodo.org/api/records/18164553/files/115_NY_これ_とおのまめよって_ゆうったい_とおのまめって_なんです.wav/content?download=1","https://zenodo.org/api/records/18164553/files/116_NY_とおのまめも_しらんとって.wav/content?download=1","https://zenodo.org/api/records/18164553/files/117_NY_で_どお_かくんですかって_いわっしゃったい_ほいけん_とお.wav/content?download=1","https://zenodo.org/api/records/18164553/files/118_NY_そらまめたい_とおのまめって.wav/content?download=1","https://zenodo.org/api/records/18164553/files/119_NY_いや_いっちゃあと_とおのまめって_ゆうもんね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/120_NY_とおのまめって_で_これ_なんですかって_まあ_しっと.wav/content?download=1","https://zenodo.org/api/records/18164553/files/121_NY_どげん_かくとですかって_いわっしゃったい_どげん_かくとか.wav/content?download=1","https://zenodo.org/api/records/18164553/files/122_NY_ほいけん_とおのまめや_ないって_ゆうたったい_まちがい_な.wav/content?download=1","https://zenodo.org/api/records/18164553/files/123_NY_そげんよ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/124_NY_いや_そらあ_おとこやもん_こまやら_せんもんねえ_あやとり.wav/content?download=1","https://zenodo.org/api/records/18164553/files/125_NY_きせかえにんぎょおって_ゆっても_かみやもんね.wav/content?download=1","https://zenodo.org/api/records/18164553/files/126_NY_うん_そおよ_えお_かいちゃあと_ほっで_ここ_こお_はさむ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/127_NY_うん_かかみの_にんぎょおよ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/128_NY_ほっで_しゅるいわ_いろいろ_あるよ_やっぱ_すかーととか.wav/content?download=1","https://zenodo.org/api/records/18164553/files/129_NY_かけると.wav/content?download=1","https://zenodo.org/api/records/18164553/files/130_NY_それ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/131_NY_dummy.wav/content?download=1","https://zenodo.org/api/records/18164553/files/132_NY_それやった.wav/content?download=1","https://zenodo.org/api/records/18164553/files/133_NY_そやけん_いまのね_にんぎょお_みたら_うらやましいと_かい.wav/content?download=1","https://zenodo.org/api/records/18164553/files/134_NY_うん_かいたいなあと_おもうねえ.wav/content?download=1","https://zenodo.org/api/records/18164553/files/135_NY_ない_なあい_その_かみで_こお_するぐらいよ.wav/content?download=1"],
+                        fullAudioUrl: "",
+                        titleSize: 2.5,
+                        subtitleSize: 25,
+                        headerImage: ""
+                    };
+                </script><script>
+        // PDFjs workerの設定
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        
+        // グローバル変数
+        let examples = [];
+        let audioUrls = [];
+        let fullAudioUrl = '';
+        let currentlyPlaying = null;
+        let useCorsProxy = true; // CORSプロキシを使用するかどうか
+        let currentTitleSize = 5; // 現在のタイトルフォントサイズ（rem）
+        let currentSubtitleSize = 16; // 現在のサブタイトルフォントサイズ（px）
+        let headerImageData = ''; // 背景画像のBase64データ
+        
+        // 画像圧縮設定
+        const compressionSettings = {
+            none: { maxWidth: Infinity, quality: 1.0 },
+            low: { maxWidth: 2000, quality: 0.9 },
+            medium: { maxWidth: 1200, quality: 0.8 },
+            high: { maxWidth: 800, quality: 0.6 }
+        };
+        
+        // 画像を圧縮する関数
+        function compressImage(file, callback) {
+            const compressionLevel = document.getElementById('imageCompression')?.value || 'medium';
+            const settings = compressionSettings[compressionLevel];
+            
+            // 圧縮なしの場合はそのまま読み込む
+            if (compressionLevel === 'none') {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const originalSize = file.size;
+                    updateCompressionInfo(originalSize, originalSize);
+                    callback(e.target.result);
+                };
+                reader.readAsDataURL(file);
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    // 最大幅を超える場合はリサイズ
+                    if (width > settings.maxWidth) {
+                        height = Math.round(height * settings.maxWidth / width);
+                        width = settings.maxWidth;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // JPEG形式で圧縮（PNG透過が必要な場合は考慮）
+                    const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                    const quality = file.type === 'image/png' ? undefined : settings.quality;
+                    const compressedDataUrl = canvas.toDataURL(mimeType, quality);
+                    
+                    // 圧縮情報を表示
+                    const originalSize = file.size;
+                    const compressedSize = Math.round(compressedDataUrl.length * 0.75); // Base64→バイト概算
+                    updateCompressionInfo(originalSize, compressedSize);
+                    
+                    callback(compressedDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // 圧縮情報を表示
+        function updateCompressionInfo(originalSize, compressedSize) {
+            const infoEl = document.getElementById('compressionInfo');
+            if (infoEl) {
+                const originalKB = (originalSize / 1024).toFixed(1);
+                const compressedKB = (compressedSize / 1024).toFixed(1);
+                const ratio = ((1 - compressedSize / originalSize) * 100).toFixed(0);
+                
+                if (originalSize === compressedSize) {
+                    infoEl.textContent = `画像サイズ: ${originalKB} KB（圧縮なし）`;
+                } else {
+                    infoEl.textContent = `元: ${originalKB} KB → 圧縮後: ${compressedKB} KB（${ratio}%削減）`;
+                    infoEl.style.color = compressedSize < 500 * 1024 ? '#28a745' : '#dc3545';
+                }
+            }
+        }
+        
+        // タイトルフォントサイズを設定
+        function setTitleSize(size) {
+            size = parseFloat(size);
+            if (size < 1) size = 1;
+            if (size > 8) size = 8;
+            
+            currentTitleSize = size;
+            const pageTitle = document.getElementById('pageTitle');
+            const slider = document.getElementById('titleSizeSlider');
+            const display = document.getElementById('titleSizeDisplay');
+            
+            if (pageTitle) {
+                pageTitle.style.fontSize = size + 'rem';
+            }
+            if (slider) {
+                slider.value = size;
+            }
+            if (display) {
+                display.textContent = size + 'rem';
+            }
+        }
+        
+        // タイトルフォントサイズを増減
+        function adjustTitleSize(delta) {
+            const newSize = currentTitleSize + delta;
+            setTitleSize(newSize);
+        }
+        
+        // サブタイトルフォントサイズを設定
+        function setSubtitleSize(size) {
+            size = parseInt(size);
+            if (size < 10) size = 10;
+            if (size > 32) size = 32;
+            
+            currentSubtitleSize = size;
+            const pageSubtitle = document.getElementById('pageSubtitle');
+            const slider = document.getElementById('subtitleSizeSlider');
+            const display = document.getElementById('subtitleSizeDisplay');
+            
+            if (pageSubtitle) {
+                pageSubtitle.style.fontSize = size + 'px';
+            }
+            if (slider) {
+                slider.value = size;
+            }
+            if (display) {
+                display.textContent = size + 'px';
+            }
+        }
+        
+        // サブタイトルフォントサイズを増減
+        function adjustSubtitleSize(delta) {
+            const newSize = currentSubtitleSize + delta;
+            setSubtitleSize(newSize);
+        }
+        
+        // 背景画像を設定
+        function setHeaderImage(base64Data) {
+            const headerSection = document.querySelector('.header-section');
+            if (!headerSection) return;
+            
+            if (base64Data) {
+                headerImageData = base64Data;
+                headerSection.style.backgroundImage = `url(${base64Data})`;
+                headerSection.classList.add('has-bg-image');
+            } else {
+                headerImageData = '';
+                headerSection.style.backgroundImage = '';
+                headerSection.classList.remove('has-bg-image');
+            }
+        }
+        
+        // 背景画像を変更（コンテンツセクション用）
+        function changeHeaderImage(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                compressImage(file, function(compressedDataUrl) {
+                    setHeaderImage(compressedDataUrl);
+                });
+            }
+        }
+        
+        // 背景画像を削除
+        function removeHeaderImage() {
+            setHeaderImage('');
+            // 入力フィールドもクリア
+            const input = document.getElementById('headerImageChange');
+            if (input) input.value = '';
+            const uploadInput = document.getElementById('headerImageInput');
+            if (uploadInput) uploadInput.value = '';
+            const preview = document.getElementById('headerImagePreview');
+            if (preview) preview.innerHTML = '';
+        }
+        
+        // アップロードセクションでの画像プレビュー設定
+        function setupHeaderImageUpload() {
+            const input = document.getElementById('headerImageInput');
+            const preview = document.getElementById('headerImagePreview');
+            
+            if (input) {
+                input.addEventListener('change', function() {
+                    if (this.files && this.files[0]) {
+                        const file = this.files[0];
+                        compressImage(file, function(compressedDataUrl) {
+                            headerImageData = compressedDataUrl;
+                            if (preview) {
+                                preview.innerHTML = `<img src="${compressedDataUrl}" alt="プレビュー">`;
+                            }
+                        });
+                    }
+                });
+            }
+        }
+        
+        // ZenodoレコードURLから音声ファイルURLを取得
+        async function fetchZenodoFiles(recordUrl) {
+            // ZenodoのレコードURLからレコードIDを抽出
+            const match = recordUrl.match(/zenodo\.org\/records\/(\d+)/);
+            if (!match) {
+                throw new Error('無効なZenodo URLです。例: https://zenodo.org/records/12345678');
+            }
+            
+            const recordId = match[1];
+            const apiUrl = `https://zenodo.org/api/records/${recordId}`;
+            
+            // CORSプロキシを試行（複数のプロキシを順番に試す）
+            const proxyUrls = [
+                apiUrl, // まず直接アクセスを試みる
+                `https://corsproxy.io/?${encodeURIComponent(apiUrl)}`,
+                `https://api.allorigins.win/get?url=${encodeURIComponent(apiUrl)}`,
+                `https://thingproxy.freeboard.io/fetch/${apiUrl}`,
+                `https://cors.bridged.cc/${apiUrl}`
+            ];
+            
+            let data = null;
+            let lastError = null;
+            
+            for (const url of proxyUrls) {
+                try {
+                    console.log('Trying:', url);
+                    const response = await fetch(url);
+                    if (response.ok) {
+                        let jsonData = await response.json();
+                        // alloriginsはcontentsフィールドにデータをラップする
+                        if (jsonData.contents) {
+                            jsonData = JSON.parse(jsonData.contents);
+                        }
+                        data = jsonData;
+                        console.log('Success with:', url);
+                        break;
+                    }
+                } catch (e) {
+                    lastError = e;
+                    console.log(`Proxy failed: ${url}`, e.message);
+                }
+            }
+            
+            if (!data) {
+                throw new Error('Zenodo APIへの接続に失敗しました。CORSプロキシがすべて利用不可です。');
+            }
+            
+            if (!data.files || data.files.length === 0) {
+                throw new Error('このレコードにはファイルがありません');
+            }
+            
+            // 音声ファイルをフィルタリング
+            const audioExtensions = ['.wav', '.mp3', '.ogg', '.flac', '.m4a'];
+            const audioFiles = data.files.filter(f => {
+                const ext = f.key.toLowerCase().substring(f.key.lastIndexOf('.'));
+                return audioExtensions.includes(ext);
+            });
+            
+            if (audioFiles.length === 0) {
+                throw new Error('音声ファイルが見つかりません（.wav, .mp3など）');
+            }
+            
+            // 個別音声（001_, 002_など）と全体音声（text_など）を分離
+            const individualFiles = [];
+            let fullAudioFile = null;
+            
+            for (const f of audioFiles) {
+                const filename = f.key;
+                // 数字3桁_で始まるファイルは個別音声
+                if (/^\d{3}_/.test(filename)) {
+                    individualFiles.push(f);
+                } 
+                // text_で始まる、または "full" を含むファイルは全体音声
+                else if (/^text_/i.test(filename) || /full/i.test(filename)) {
+                    fullAudioFile = f;
+                }
+                // それ以外で番号が含まれないファイルも全体音声候補
+                else if (!/\d{3}/.test(filename)) {
+                    fullAudioFile = f;
+                }
+                // それ以外は個別音声として扱う
+                else {
+                    individualFiles.push(f);
+                }
+            }
+            
+            // ファイル名でソート（001_, 002_などの番号順）
+            individualFiles.sort((a, b) => a.key.localeCompare(b.key, undefined, { numeric: true }));
+            
+            // ダウンロードURLを生成
+            const individualUrls = individualFiles.map(f => f.links.self + '?download=1');
+            const fullUrl = fullAudioFile ? fullAudioFile.links.self + '?download=1' : null;
+            
+            return {
+                individualUrls,
+                fullAudioUrl: fullUrl,
+                fullAudioFilename: fullAudioFile ? fullAudioFile.key : null
+            };
+        }
+        
+        // グロスの和訳辞書（SearchGlossベース - 拡張版）
+        const glossDictionary = {
+            // 格標識
+            'nom': '主格',
+            'gen': '属格',
+            'acc': '対格',
+            'dat': '与格',
+            'abl': '奪格',
+            'ins': '具格',
+            'com': '共格',
+            'all': '向格',
+            'loc': '所格',
+            'voc': '呼格',
+            
+            // 格の変種
+            'nom1': '主格1',
+            'nom2': '主格2',
+            'gen1': '属格1',
+            'gen2': '属格2',
+            'acc1': '対格1',
+            'acc2': '対格2',
+            
+            // 時制・アスペクト
+            'pst': '過去',
+            'npst': '非過去',
+            'prs': '現在',
+            'fut': '未来',
+            'dfut': '遠い未来',
+            'prog': '進行',
+            'perf': '完了',
+            'ipfv': '未完了',
+            'pfv': '完了',
+            
+            // モダリティ
+            'pot': '可能',
+            'dub': '推量',
+            'pros': '推測',
+            'seem': '推測',
+            'chs': '推定',
+            'hs': '伝聞',
+            'asr': '断定',
+            'cnf': '確認',
+            'q': '疑問',
+            
+            // 法
+            'imp': '命令',
+            'proh': '禁止',
+            'opt': '希求',
+            'int': '意志',
+            'hort': '勧誘',
+            'cond': '条件',
+            
+            // 態
+            'pass': '受身',
+            'caus': '使役',
+            'cvlz': '使役化',
+            'refl': '再帰',
+            'rfl': '再帰',
+            'recip': '相互',
+            
+            // 談話機能
+            'top': '主題',
+            'foc': '焦点',
+            'otop': '対比主題',
+            'thm': 'テーマ',
+            'quot': '引用',
+            'dsc': '談話標識',
+            'fil': 'フィラー',
+            
+            // 数・人称
+            'sg': '単数',
+            'pl': '複数',
+            'du': '双数',
+            '1': '1人称',
+            '2': '2人称',
+            '3': '3人称',
+            'incl': '包括',
+            'excl': '除外',
+            
+            // 敬語
+            'hon': '敬語',
+            'hum': '謙譲',
+            'pol': '丁寧',
+            'adr': '敬語',
+            
+            // 接続
+            'seq': '継起',
+            'sim': '同時',
+            'ant': '先行',
+            'csl': '理由',
+            'rsl': '結果',
+            'cnc': '逆接',
+            'add': '添加',
+            
+            // 派生
+            'nlz': '名詞化',
+            'cnlz': '名詞化',
+            'vlz': '動詞化',
+            'adj': '形容詞',
+            'adv': '副詞',
+            
+            // その他
+            'neg': '否定',
+            'cop': 'コピュラ',
+            'lv': '軽動詞',
+            'aux': '助動詞',
+            'clf': '類別詞',
+            'dim': '指小辞',
+            'aug': '増大辞',
+            'ben': '受益',
+            'mal': '被害',
+            'inf': '中止',
+            'cvb': '副動詞',
+            'ptcp': '分詞',
+            'ger': '動名詞',
+            
+            // 指示
+            'prox': '近称',
+            'med': '中称',
+            'dist': '遠称',
+            'indf': '不定',
+            
+            // 限定
+            'aprx': '近似',
+            'lmt': '限界',
+            'only': '限定',
+            'also': 'も',
+            'even': 'さえ',
+            
+            // その他の機能
+            'crcm': '状況',
+            'onm': 'オノマトペ',
+            'intj': '間投詞',
+            'conn': '接続詞',
+            'prt': '助詞',
+            'post': '後置詞',
+            'prep': '前置詞',
+            
+            // 方言特有のグロス（必要に応じて追加）
+            'evid': '証拠性',
+            'mir': '意外性',
+            'exp': '経験',
+            'hab': '習慣',
+            'iter': '反復',
+            'sem': '瞬間',
+            'tel': '完成',
+            'atel': '非完成',
+            'inch': '起動',
+            'term': '終結',
+            'cont': '継続',
+            'punc': '瞬時',
+            'dur': '持続',
+            'freq': '頻度',
+            'distr': '配分',
+            'coll': '集合',
+            'assoc': '随伴',
+            'priv': '欠如',
+            'poss': '所有',
+            'part': '部分',
+            'temp': '時',
+            'mann': '様態',
+            'purp': '目的',
+            'inst': '道具',
+            'conc': '譲歩',
+            'comp': '比較',
+            'super': '最上級',
+            'equ': '同等',
+            'sim': '類似',
+            'diff': '相違'
+        };
+        
+        
+        // DOMの読み込み完了後に初期化
+        window.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            
+            // 埋め込みデータがある場合は自動的に処理
+            if (window.embeddedData) {
+                processFiles();
+            }
+        });
+        
+        // イベントリスナーの設定
+        function setupEventListeners() {
+            // ファイル選択時の処理
+            const dataFile = document.getElementById('dataFile');
+            if (dataFile) dataFile.addEventListener('change', checkFiles);
+            
+            // 処理ボタンのクリック
+            const processButton = document.getElementById('processButton');
+            if (processButton) processButton.addEventListener('click', processFiles);
+            
+            // 全体音声再生ボタン
+            const playAllBtn = document.getElementById('playAllBtn');
+            if (playAllBtn) playAllBtn.addEventListener('click', playFullAudio);
+            
+            // ダウンロードボタンのクリック
+            const downloadBtn = document.getElementById('downloadBtn');
+            if (downloadBtn) downloadBtn.addEventListener('click', downloadHTML);
+            
+            // Zenodo取得ボタン
+            const zenodoFetchBtn = document.getElementById('zenodoFetchBtn');
+            if (zenodoFetchBtn) {
+                zenodoFetchBtn.addEventListener('click', async function() {
+                    const zenodoInput = document.getElementById('zenodoUrl');
+                    const zenodoStatus = document.getElementById('zenodoStatus');
+                    const fullAudioUrlInput = document.getElementById('fullAudioUrl');
+                    const recordUrl = zenodoInput.value.trim();
+                    
+                    if (!recordUrl) {
+                        zenodoStatus.textContent = '❌ ZenodoレコードURLを入力してください';
+                        zenodoStatus.className = 'zenodo-status error';
+                        return;
+                    }
+                    
+                    // ボタンを無効化
+                    zenodoFetchBtn.disabled = true;
+                    zenodoFetchBtn.textContent = '⏳ 取得中...';
+                    zenodoStatus.textContent = 'Zenodo APIに接続中...';
+                    zenodoStatus.className = 'zenodo-status';
+                    
+                    try {
+                        const result = await fetchZenodoFiles(recordUrl);
+                        
+                        // 個別音声URLsに設定
+                        audioUrls = result.individualUrls;
+                        
+                        // 全体音声URLを設定
+                        if (result.fullAudioUrl && fullAudioUrlInput) {
+                            fullAudioUrl = result.fullAudioUrl;
+                            fullAudioUrlInput.value = result.fullAudioUrl;
+                        }
+                        
+                        // 手動入力エリアにもURLリストを表示
+                        const manualUrlList = document.getElementById('manualUrlList');
+                        if (manualUrlList) {
+                            manualUrlList.value = result.individualUrls.join('\n');
+                        }
+                        const manualUrlCount = document.getElementById('manualUrlCount');
+                        if (manualUrlCount) {
+                            manualUrlCount.textContent = `✅ ${result.individualUrls.length}件のURL`;
+                            manualUrlCount.className = 'manual-url-count has-urls';
+                        }
+                        
+                        // ステータスメッセージ作成
+                        let statusMsg = `✅ ${result.individualUrls.length}件の個別音声`;
+                        if (result.fullAudioUrl) {
+                            statusMsg += ` + 全体音声（${result.fullAudioFilename}）`;
+                        }
+                        statusMsg += 'を取得しました';
+                        
+                        zenodoStatus.textContent = statusMsg;
+                        zenodoStatus.className = 'zenodo-status success';
+                        
+                        // 処理ボタンの状態を更新
+                        checkFiles();
+                        
+                    } catch (err) {
+                        zenodoStatus.textContent = '❌ ' + err.message;
+                        zenodoStatus.className = 'zenodo-status error';
+                    } finally {
+                        zenodoFetchBtn.disabled = false;
+                        zenodoFetchBtn.textContent = '📥 取得';
+                    }
+                });
+            }
+            
+            // 手動URL入力エリア
+            const manualUrlList = document.getElementById('manualUrlList');
+            if (manualUrlList) {
+                manualUrlList.addEventListener('input', function(e) {
+                    const text = e.target.value;
+                    const urls = text.trim().split('\n')
+                        .map(u => u.trim())
+                        .filter(u => u && u.startsWith('http'));
+                    
+                    audioUrls = urls;
+                    
+                    const countEl = document.getElementById('manualUrlCount');
+                    if (countEl) {
+                        if (urls.length > 0) {
+                            countEl.textContent = `✅ ${urls.length}件のURL`;
+                            countEl.className = 'manual-url-count has-urls';
+                        } else {
+                            countEl.textContent = '';
+                            countEl.className = 'manual-url-count';
+                        }
+                    }
+                    
+                    checkFiles();
+                });
+            }
+            
+            // グロスクリックイベント
+            document.addEventListener('click', async function(e) {
+                if (e.target.classList.contains('gloss-clickable')) {
+                    e.stopPropagation();
+                    const gloss = e.target.dataset.gloss;
+                    await showGlossTooltip(gloss, e.target);
+                } else if (!e.target.closest('.gloss-tooltip')) {
+                    hideGlossTooltip();
+                }
+            });
+            
+            // 音声終了時の処理
+            const audio = document.getElementById('audio');
+            if (audio) {
+                audio.addEventListener('ended', function() {
+                    updatePlayingState(null);
+                });
+                
+                audio.addEventListener('timeupdate', updateProgress);
+            }
+            
+            // 背景画像アップロードの設定
+            setupHeaderImageUpload();
+        }
+        
+        // ファイルが選択されているかチェック
+        function checkFiles() {
+            const dataFile = document.getElementById('dataFile').files[0];
+            const processButton = document.getElementById('processButton');
+            
+            // データファイルがあり、かつZenodoから取得済み
+            processButton.disabled = !(dataFile && audioUrls.length > 0);
+        }
+        
+        // ファイルを処理
+        
+        // ファイルを処理（埋め込みデータ版）
+        async function processFiles() {
+            // 埋め込まれたデータをチェック
+            if (window.embeddedData) {
+                examples = window.embeddedData.examples;
+                audioUrls = window.embeddedData.audioUrls;
+                fullAudioUrl = window.embeddedData.fullAudioUrl;
+                
+                // タイトルサイズを復元
+                if (window.embeddedData.titleSize) {
+                    setTitleSize(window.embeddedData.titleSize);
+                }
+                
+                // サブタイトルサイズを復元
+                if (window.embeddedData.subtitleSize) {
+                    setSubtitleSize(window.embeddedData.subtitleSize);
+                }
+                
+                // 背景画像を復元
+                if (window.embeddedData.headerImage) {
+                    setHeaderImage(window.embeddedData.headerImage);
+                }
+                
+                console.log('埋め込まれたデータを使用します');
+                console.log(`例文数: ${examples.length}`);
+                console.log(`音声URL数: ${audioUrls.length}`);
+                
+                // コンテンツを表示
+                displayContent();
+                
+                // アップロードセクションを非表示
+                const uploadSection = document.getElementById('uploadSection');
+                if (uploadSection) {
+                    uploadSection.style.display = 'none';
+                }
+                document.getElementById('contentSection').style.display = 'block';
+                
+                return;
+            }
+            
+            // 元のprocessFiles関数のコード
+            
+            const dataFile = document.getElementById('dataFile').files[0];
+            const titleInput = document.getElementById('titleInput').value.trim();
+            const subtitleInput = document.getElementById('subtitleInput').value.trim();
+            
+            try {
+                showStatus('ファイルを処理中...', 'info');
+                
+                // タイトルとサブタイトルを設定
+                if (titleInput) {
+                    document.getElementById('pageTitle').textContent = titleInput;
+                }
+                if (subtitleInput) {
+                    document.getElementById('pageSubtitle').textContent = subtitleInput;
+                }
+                
+                // 背景画像を適用
+                if (headerImageData) {
+                    setHeaderImage(headerImageData);
+                }
+                
+                // 全体音声URLを確認（手動で変更されている可能性があるため）
+                const fullAudioUrlInput = document.getElementById('fullAudioUrl');
+                const fullAudioInputValue = fullAudioUrlInput ? fullAudioUrlInput.value.trim() : '';
+                if (fullAudioInputValue) {
+                    fullAudioUrl = fullAudioInputValue;
+                }
+                
+                console.log(`音声URLを${audioUrls.length}個読み込みました`);
+                if (fullAudioUrl) {
+                    console.log('全体音声URL:', fullAudioUrl);
+                }
+                
+                // データファイルの処理（テキストまたはPDF）
+                if (dataFile.name.endsWith('.txt')) {
+                    await processTextFile(dataFile);
+                } else if (dataFile.name.endsWith('.pdf')) {
+                    await processPDF(dataFile);
+                }
+                
+                // コンテンツを表示
+                displayContent();
+                
+                showStatus('処理が完了しました！', 'success');
+                
+                // 2秒後にアップロードセクションを非表示
+                setTimeout(() => {
+                    document.getElementById('uploadSection').style.display = 'none';
+                    document.getElementById('contentSection').style.display = 'block';
+                }, 2000);
+                
+            } catch (error) {
+                showStatus('エラー: ' + error.message, 'error');
+                console.error(error);
+            }
+        }
+        
+        // テキストファイルを処理
+        async function processTextFile(file) {
+            const text = await file.text();
+            const lines = text.split('\n');
+            
+            examples = [];
+            let lineIndex = 0;
+            
+            while (lineIndex < lines.length) {
+                const line = lines[lineIndex].trim();
+                
+                // 例文番号の検出（話者名付きにも対応）
+                // 形式: (1) または (1) [話者名]
+                const numberMatch = line.match(/^\((\d+)\)\s*(?:\[(.+?)\])?(.*)$/);
+                if (numberMatch) {
+                    const id = parseInt(numberMatch[1]);
+                    const speaker = numberMatch[2] || ''; // 話者名（あれば）
+                    const remainingText = numberMatch[3] ? numberMatch[3].trim() : '';
+                    
+                    const currentExample = {
+                        id: id,
+                        speaker: speaker,
+                        original: '',
+                        gloss: '',
+                        japanese: ''
+                    };
+                    
+                    // 次の行から内容を収集
+                    const contentLines = [];
+                    
+                    // 番号行に残りのテキストがある場合は追加
+                    if (remainingText) {
+                        contentLines.push(remainingText);
+                    }
+                    
+                    lineIndex++;
+                    
+                    // 次の例文番号が来るまで行を収集
+                    while (lineIndex < lines.length) {
+                        const nextLine = lines[lineIndex].trim();
+                        
+                        // 次の例文番号に到達したら終了
+                        if (nextLine.match(/^\((\d+)\)\s*(?:\[.+?\])?/)) {
+                            break;
+                        }
+                        
+                        // 空行はスキップするが、収集は続ける
+                        if (nextLine) {
+                            contentLines.push(nextLine);
+                        }
+                        
+                        lineIndex++;
+                    }
+                    
+                    // 収集した行数に基づいて形式を判定
+                    if (contentLines.length === 2) {
+                        // 2行形式: 例文、日本語訳
+                        currentExample.original = contentLines[0];
+                        currentExample.japanese = contentLines[1];
+                        currentExample.gloss = ''; // グロスなし
+                    } else if (contentLines.length === 3) {
+                        // 3行形式: 原文、グロス、日本語訳
+                        currentExample.original = contentLines[0];
+                        currentExample.gloss = contentLines[1];
+                        currentExample.japanese = contentLines[2];
+                    } else if (contentLines.length >= 4) {
+                        // 4行形式: スペースあり例文、形態素境界入り例文、グロス、日本語訳
+                        currentExample.originalSpaced = contentLines[0]; // スペースあり例文
+                        currentExample.original = contentLines[1]; // 形態素境界入り例文
+                        currentExample.gloss = contentLines[2];
+                        currentExample.japanese = contentLines[3];
+                        
+                        // 日本語訳が複数行にわたる場合は結合
+                        for (let i = 4; i < contentLines.length; i++) {
+                            if (contentLines[i].match(/[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/)) {
+                                currentExample.japanese += contentLines[i];
+                            }
+                        }
+                    }
+                    
+                    // 例文を追加
+                    if (currentExample.original) {
+                        examples.push(currentExample);
+                    }
+                } else {
+                    lineIndex++;
+                }
+            }
+            
+            console.log(`テキストファイルから${examples.length}個の例文を抽出しました`);
+            
+            // デバッグ用：最初の3つの例文を表示
+            examples.slice(0, 3).forEach(ex => {
+                console.log(`例文${ex.id}:`);
+                console.log(`  原文: ${ex.original}`);
+                console.log(`  グロス: ${ex.gloss}`);
+                console.log(`  日本語: ${ex.japanese}`);
+            });
+        }
+        
+        // PDFを処理
+        async function processPDF(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+            
+            examples = [];
+            let allTextItems = [];
+            
+            // 全ページのテキストアイテムを収集
+            for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                const page = await pdf.getPage(pageNum);
+                const textContent = await page.getTextContent();
+                
+                textContent.items.forEach(item => {
+                    if (item.str.trim()) {
+                        allTextItems.push({
+                            text: item.str,
+                            x: item.transform[4],
+                            y: item.transform[5],
+                            page: pageNum
+                        });
+                    }
+                });
+            }
+            
+            // Y座標でソート（上から下へ）
+            allTextItems.sort((a, b) => {
+                if (a.page !== b.page) return a.page - b.page;
+                return b.y - a.y;
+            });
+            
+            // 同じ行のアイテムをグループ化
+            let lines = [];
+            let currentLine = [];
+            let lastY = null;
+            
+            allTextItems.forEach(item => {
+                if (lastY === null || Math.abs(item.y - lastY) < 5) {
+                    currentLine.push(item);
+                } else {
+                    if (currentLine.length > 0) {
+                        // X座標でソート（左から右へ）
+                        currentLine.sort((a, b) => a.x - b.x);
+                        const lineText = currentLine.map(i => i.text).join(' ');
+                        lines.push(lineText);
+                    }
+                    currentLine = [item];
+                }
+                lastY = item.y;
+            });
+            
+            // 最後の行を追加
+            if (currentLine.length > 0) {
+                currentLine.sort((a, b) => a.x - b.x);
+                const lineText = currentLine.map(i => i.text).join(' ');
+                lines.push(lineText);
+            }
+            
+            // 例文を解析
+            let currentExample = null;
+            let expectingGloss = false;
+            let expectingJapanese = false;
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+                
+                // 例文番号の検出
+                const numberMatch = line.match(/^[\(（](\d+)[\)）]\s*(.+)$/);
+                if (numberMatch) {
+                    // 前の例文を保存
+                    if (currentExample) {
+                        examples.push(currentExample);
+                    }
+                    
+                    currentExample = {
+                        id: parseInt(numberMatch[1]),
+                        original: numberMatch[2].trim(),
+                        gloss: '',
+                        japanese: ''
+                    };
+                    expectingGloss = true;
+                    expectingJapanese = false;
+                } else if (currentExample && expectingGloss) {
+                    // グロス行（小文字、ピリオド、大文字を含む）
+                    if (line.match(/^[a-zA-Z0-9\.\-\s]+$/)) {
+                        currentExample.gloss = line;
+                        expectingGloss = false;
+                        expectingJapanese = true;
+                    }
+                } else if (currentExample && expectingJapanese) {
+                    // 日本語訳
+                    if (line.match(/[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9faf]/)) {
+                        currentExample.japanese = line;
+                        expectingJapanese = false;
+                    }
+                }
+            }
+            
+            // 最後の例文を保存
+            if (currentExample) {
+                examples.push(currentExample);
+            }
+            
+            console.log(`PDFから${examples.length}個の例文を抽出しました`);
+            
+            // デバッグ用：最初の3つの例文を表示
+            examples.slice(0, 3).forEach(ex => {
+                console.log(`例文${ex.id}:`);
+                console.log(`  原文: ${ex.original}`);
+                console.log(`  グロス: ${ex.gloss}`);
+                console.log(`  日本語: ${ex.japanese}`);
+            });
+        }
+        
+        // コンテンツを表示
+        function displayContent() {
+            const exampleList = document.getElementById('exampleList');
+            const exampleCount = document.getElementById('exampleCount');
+            const playAllBtn = document.getElementById('playAllBtn');
+            
+            // 例文数を表示
+            exampleCount.textContent = examples.length;
+            
+            // 例文リストをクリア
+            exampleList.innerHTML = '';
+            
+            // 各例文を表示
+            examples.forEach((example, index) => {
+                const exampleItem = createExampleElement(example, index);
+                exampleList.appendChild(exampleItem);
+            });
+            
+            // 全体音声ボタンの表示/非表示
+            if (!fullAudioUrl) {
+                playAllBtn.style.display = 'none';
+            } else {
+                playAllBtn.style.display = 'flex';
+            }
+        }
+        
+        // 例文要素を作成
+        function createExampleElement(example, index) {
+            const div = document.createElement('div');
+            div.className = 'example-item';
+            div.dataset.id = example.id;
+            
+            // インターリニア形式で表示
+            let interlinearHTML;
+            if (example.originalSpaced) {
+                // 4行形式の場合
+                interlinearHTML = createInterlinearHTML4Line(example.originalSpaced, example.original, example.gloss);
+            } else {
+                // 2行または3行形式の場合
+                interlinearHTML = createInterlinearHTML(example.original, example.gloss);
+            }
+            
+            // 話者名の表示（あれば）
+            const speakerHTML = example.speaker 
+                ? `<span class="speaker-name">[${example.speaker}]</span>` 
+                : '';
+            
+            div.innerHTML = `
+                <div class="example-number">(${example.id}) ${speakerHTML}</div>
+                <div class="example-text">
+                    <div class="interlinear-container">
+                        ${interlinearHTML}
+                    </div>
+                    <div class="translation-text">${example.japanese}</div>
+                </div>
+                <div class="play-icon">▶</div>
+            `;
+            
+            // クリックイベントを追加
+            div.addEventListener('click', function(e) {
+                if (!e.target.classList.contains('gloss-clickable')) {
+                    playExample(example.id);
+                }
+            });
+            
+            return div;
+        }
+        
+        // インターリニア形式のHTMLを生成
+        function createInterlinearHTML(originalText, glossText) {
+            const originalWords = originalText.split(/\s+/);
+            const glossWords = glossText.split(/\s+/);
+            
+            let html = '<div class="interlinear-row">';
+            
+            for (let i = 0; i < Math.max(originalWords.length, glossWords.length); i++) {
+                const originalWord = originalWords[i] || '';
+                const glossWord = glossWords[i] || '';
+                
+                // グロスをクリック可能にする
+                const clickableGloss = makeGlossClickable(glossWord);
+                
+                html += `
+                    <div class="word-group">
+                        <div class="original-word">${originalWord}</div>
+                        <div class="gloss-word">${clickableGloss}</div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // 4行形式のインターリニアHTMLを生成
+        function createInterlinearHTML4Line(spacedText, boundaryText, glossText) {
+            const spacedWords = spacedText.split(/\s+/);
+            const boundaryWords = boundaryText.split(/\s+/);
+            const glossWords = glossText.split(/\s+/);
+            
+            let html = '<div class="interlinear-row">';
+            
+            for (let i = 0; i < Math.max(spacedWords.length, boundaryWords.length, glossWords.length); i++) {
+                const spacedWord = spacedWords[i] || '';
+                const boundaryWord = boundaryWords[i] || '';
+                const glossWord = glossWords[i] || '';
+                
+                // グロスをクリック可能にする
+                const clickableGloss = makeGlossClickable(glossWord);
+                
+                html += `
+                    <div class="word-group">
+                        <div class="original-word">${spacedWord}</div>
+                        <div class="original-word" style="font-size: 16px; color: #444; font-weight: normal;">${boundaryWord}</div>
+                        <div class="gloss-word">${clickableGloss}</div>
+                    </div>
+                `;
+            }
+            
+            html += '</div>';
+            return html;
+        }
+        
+        // グロスをクリック可能にする
+        function makeGlossClickable(glossText) {
+            // グロスパターンの検出（英字とピリオドの組み合わせ）
+            const glossPattern = /[a-zA-Z]+(\.[a-zA-Z0-9]+)*/g;
+            
+            return glossText.replace(glossPattern, (match) => {
+                // 日本語が含まれている場合は除外
+                if (match.match(/[ぁ-んァ-ヶー一-龯]/)) {
+                    return match;
+                }
+                return `<span class="gloss-clickable" data-gloss="${match}">${match}</span>`;
+            });
+        }
+        
+        // 音声を再生
+        async function playExample(id) {
+            const audio = document.getElementById('audio');
+            const exampleItem = document.querySelector(`[data-id="${id}"]`);
+            
+            if (!audio || !exampleItem) {
+                console.error('Audio element or example item not found');
+                return;
+            }
+            
+            // 既に再生中の場合は停止
+            if (currentlyPlaying === id && !audio.paused) {
+                audio.pause();
+                updatePlayingState(null);
+                return;
+            }
+            
+            try {
+                // 対応する音声URLを取得
+                const audioUrl = audioUrls[id - 1];
+                if (!audioUrl) {
+                    throw new Error(`音声ファイルが見つかりません (例文 ${id})`);
+                }
+                
+                console.log(`Playing audio ${id}: ${audioUrl}`);
+                
+                // 音声を停止してリセット
+                audio.pause();
+                audio.currentTime = 0;
+                
+                // 直接URLを使用（CORSプロキシは最後の手段として）
+                let finalUrl = audioUrl;
+                
+                // 新しい音声をロード
+                audio.src = finalUrl;
+                
+                // ロード完了を待ってから再生
+                const playPromise = audio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise
+                        .then(() => {
+                            console.log('Audio playback started successfully');
+                            updatePlayingState(id);
+                        })
+                        .catch(async (error) => {
+                            console.error('Initial playback failed:', error);
+                            
+                            // CORSエラーの場合はプロキシを試す
+                            if (error.name === 'NotAllowedError' || error.name === 'NotSupportedError') {
+                                console.log('Trying with CORS proxy...');
+                                
+                                // CORSプロキシを使用
+                                finalUrl = 'https://corsproxy.io/?' + encodeURIComponent(audioUrl);
+                                audio.src = finalUrl;
+                                
+                                try {
+                                    await audio.play();
+                                    updatePlayingState(id);
+                                    console.log('Playback successful with CORS proxy');
+                                } catch (proxyError) {
+                                    console.error('CORS proxy also failed:', proxyError);
+                                    
+                                    // 別のCORSプロキシを試す
+                                    finalUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(audioUrl);
+                                    audio.src = finalUrl;
+                                    
+                                    try {
+                                        await audio.play();
+                                        updatePlayingState(id);
+                                        console.log('Playback successful with alternative proxy');
+                                    } catch (altProxyError) {
+                                        console.error('All playback attempts failed:', altProxyError);
+                                        showStatus(`音声の再生に失敗しました (例文 ${id})。ブラウザの設定やネットワークを確認してください。`, 'error');
+                                    }
+                                }
+                            }
+                        });
+                }
+                
+            } catch (error) {
+                console.error('音声再生エラー:', error);
+                showStatus('音声の再生に失敗しました: ' + error.message, 'error');
+            }
+        }
+        
+        // 全体音声を再生
+        async function playFullAudio() {
+            const audio = document.getElementById('audio');
+            const playAllBtn = document.getElementById('playAllBtn');
+            
+            if (!fullAudioUrl) {
+                showStatus('全体音声のURLが設定されていません', 'error');
+                return;
+            }
+            
+            // 既に再生中の場合は停止
+            if (currentlyPlaying === 'full' && !audio.paused) {
+                audio.pause();
+                updatePlayingState(null);
+                return;
+            }
+            
+            try {
+                // 音声を停止してリセット
+                audio.pause();
+                audio.currentTime = 0;
+                
+                // 直接URLを使用
+                let finalUrl = fullAudioUrl;
+                
+                console.log('Playing full audio:', finalUrl);
+                
+                audio.src = finalUrl;
+                
+                // 再生を試みる
+                const playPromise = audio.play();
+                
+                if (playPromise !== undefined) {
+                    playPromise
+                        .then(() => {
+                            console.log('Full audio playback started successfully');
+                            playAllBtn.classList.add('playing');
+                            playAllBtn.querySelector('.button-text').textContent = '停止';
+                            playAllBtn.querySelector('.button-icon').textContent = '⏸';
+                            updatePlayingState('full');
+                        })
+                        .catch(async (error) => {
+                            console.error('Full audio playback failed:', error);
+                            
+                            // CORSエラーの場合はプロキシを試す
+                            if (error.name === 'NotAllowedError' || error.name === 'NotSupportedError') {
+                                console.log('Trying with CORS proxy for full audio...');
+                                
+                                finalUrl = 'https://corsproxy.io/?' + encodeURIComponent(fullAudioUrl);
+                                audio.src = finalUrl;
+                                
+                                try {
+                                    await audio.play();
+                                    playAllBtn.classList.add('playing');
+                                    playAllBtn.querySelector('.button-text').textContent = '停止';
+                                    playAllBtn.querySelector('.button-icon').textContent = '⏸';
+                                    updatePlayingState('full');
+                                } catch (proxyError) {
+                                    console.error('CORS proxy also failed:', proxyError);
+                                    showStatus('全体音声の再生に失敗しました', 'error');
+                                }
+                            }
+                        });
+                }
+                
+            } catch (error) {
+                console.error('全体音声の再生エラー:', error);
+                showStatus('全体音声の再生に失敗しました: ' + error.message, 'error');
+            }
+        }
+        
+        // 再生状態を更新
+        function updatePlayingState(id) {
+            const audioPlayer = document.getElementById('audioPlayer');
+            const currentExample = document.getElementById('currentExample');
+            const playAllBtn = document.getElementById('playAllBtn');
+            
+            // すべての例文のハイライトを解除
+            document.querySelectorAll('.example-item').forEach(item => {
+                item.classList.remove('playing');
+                item.querySelector('.play-icon').textContent = '▶';
+            });
+            
+            // 全体音声ボタンのリセット
+            playAllBtn.classList.remove('playing');
+            playAllBtn.querySelector('.button-text').textContent = '全体音声を再生';
+            playAllBtn.querySelector('.button-icon').textContent = '▶';
+            
+            if (id === 'full') {
+                // 全体音声再生中
+                currentExample.textContent = '全体音声';
+                audioPlayer.classList.add('active');
+                playAllBtn.classList.add('playing');
+                playAllBtn.querySelector('.button-text').textContent = '停止';
+                playAllBtn.querySelector('.button-icon').textContent = '⏸';
+            } else if (id !== null) {
+                // 個別例文再生中
+                const playingItem = document.querySelector(`[data-id="${id}"]`);
+                if (playingItem) {
+                    playingItem.classList.add('playing');
+                    playingItem.querySelector('.play-icon').textContent = '⏸';
+                }
+                currentExample.textContent = `例文 (${id})`;
+                audioPlayer.classList.add('active');
+            } else {
+                // 停止
+                audioPlayer.classList.remove('active');
+                document.getElementById('progressBar').style.width = '0%';
+            }
+            
+            currentlyPlaying = id;
+        }
+        
+        // 進行状況を更新
+        function updateProgress() {
+            const audio = document.getElementById('audio');
+            const progressBar = document.getElementById('progressBar');
+            
+            if (audio.duration) {
+                const progress = (audio.currentTime / audio.duration) * 100;
+                progressBar.style.width = progress + '%';
+            }
+        }
+        
+        // グロスの吹き出しを表示
+        async function showGlossTooltip(gloss, element) {
+            const tooltip = document.getElementById('glossTooltip');
+            const glossTitle = document.getElementById('glossTitle');
+            const glossDescription = document.getElementById('glossDescription');
+            
+            // グロスの翻訳を取得
+            const translation = await getGlossTranslation(gloss);
+            
+            glossTitle.textContent = gloss.toUpperCase();
+            glossDescription.textContent = translation;
+            
+            // 位置を計算
+            const rect = element.getBoundingClientRect();
+            const tooltipWidth = 300;
+            let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+            const top = rect.top - 80;
+            
+            // 画面からはみ出ないように調整
+            if (left < 10) left = 10;
+            if (left + tooltipWidth > window.innerWidth - 10) {
+                left = window.innerWidth - tooltipWidth - 10;
+            }
+            
+            tooltip.style.left = left + 'px';
+            tooltip.style.top = top + 'px';
+            tooltip.classList.add('show');
+        }
+        
+        // グロスの吹き出しを非表示
+        function hideGlossTooltip() {
+            const tooltip = document.getElementById('glossTooltip');
+            if (tooltip) {
+                tooltip.classList.remove('show');
+            }
+        }
+        
+        // 複合グロスを解析して説明を生成
+        async function getGlossTranslation(gloss) {
+            // 内蔵辞書から検索
+            const parts = gloss.toLowerCase().split('.');
+            const translations = [];
+            let allFound = true;
+            
+            for (const part of parts) {
+                if (glossDictionary[part]) {
+                    translations.push(glossDictionary[part]);
+                } else if (part.match(/^\d+$/)) {
+                    translations.push(part + '人称');
+                } else {
+                    // 辞書に見つからない場合
+                    allFound = false;
+                    translations.push(part.toUpperCase());
+                }
+            }
+            
+            if (!allFound) {
+                // 一つでも見つからないグロスがあった場合
+                return 'SearchGlossになし';
+            }
+            
+            if (translations.length > 1) {
+                return translations.join('・');
+            } else if (translations.length === 1) {
+                return translations[0];
+            } else {
+                return 'SearchGlossになし';
+            }
+        }
+        
+        // SearchGlossからデータを取得（現在は使用しない）
+        async function fetchFromSearchGloss(gloss) {
+            // 将来的にオンラインのSearchGlossと連携する場合のプレースホルダー
+            return null;
+        }
+        
+        // ステータスメッセージを表示
+        function showStatus(message, type = 'info') {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message ' + type;
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusMessage.className = 'status-message';
+                }, 5000);
+            }
+        }
+        
+        // HTMLをダウンロード
+        function downloadHTML() {
+            // 現在のページのHTMLをクローン
+            const htmlClone = document.documentElement.cloneNode(true);
+            
+            // アップロードセクションを削除
+            const uploadSection = htmlClone.querySelector('#uploadSection');
+            if (uploadSection) {
+                uploadSection.remove();
+            }
+            
+            ytLinks.forEach(el => el.remove());
+            
+            // 著作権情報を変更
+            const credits = htmlClone.querySelector('.credits');
+            if (credits) {
+                credits.innerHTML = '© InTEx: Interactive Text Gallery Generator for Field Linguists | DOI: <a href="https://doi.org/10.5281/zenodo.16732543" target="_blank">10.5281/zenodo.16732543</a>';
+            }
+            
+            // コンテンツセクションを表示
+            const contentSection = htmlClone.querySelector('#contentSection');
+            if (contentSection) {
+                contentSection.style.display = 'block';
+            }
+            
+            // タイトルのフォントサイズを適用
+            const clonedTitle = htmlClone.querySelector('#pageTitle');
+            if (clonedTitle) {
+                clonedTitle.style.fontSize = currentTitleSize + 'rem';
+            }
+            
+            // スライダーの値を現在の値に設定
+            const clonedSlider = htmlClone.querySelector('#titleSizeSlider');
+            if (clonedSlider) {
+                clonedSlider.setAttribute('value', currentTitleSize);
+            }
+            
+            // サイズ表示を更新
+            const clonedDisplay = htmlClone.querySelector('#titleSizeDisplay');
+            if (clonedDisplay) {
+                clonedDisplay.textContent = currentTitleSize + 'rem';
+            }
+            
+            // サブタイトルのフォントサイズを適用
+            const clonedSubtitle = htmlClone.querySelector('#pageSubtitle');
+            if (clonedSubtitle) {
+                clonedSubtitle.style.fontSize = currentSubtitleSize + 'px';
+            }
+            
+            // サブタイトルスライダーの値を現在の値に設定
+            const clonedSubtitleSlider = htmlClone.querySelector('#subtitleSizeSlider');
+            if (clonedSubtitleSlider) {
+                clonedSubtitleSlider.setAttribute('value', currentSubtitleSize);
+            }
+            
+            // サブタイトルサイズ表示を更新
+            const clonedSubtitleDisplay = htmlClone.querySelector('#subtitleSizeDisplay');
+            if (clonedSubtitleDisplay) {
+                clonedSubtitleDisplay.textContent = currentSubtitleSize + 'px';
+            }
+            
+            // 背景画像を適用
+            const clonedHeader = htmlClone.querySelector('.header-section');
+            if (clonedHeader && headerImageData) {
+                clonedHeader.style.backgroundImage = `url(${headerImageData})`;
+                clonedHeader.classList.add('has-bg-image');
+            }
+            
+            // 例文リストをクリア（JavaScriptで再生成するため）
+            const exampleList = htmlClone.querySelector('#exampleList');
+            if (exampleList) {
+                exampleList.innerHTML = '';
+            }
+            
+            // スクリプトタグを探す
+            const scripts = htmlClone.getElementsByTagName('script');
+            let mainScript = null;
+            
+            for (let script of scripts) {
+                if (script.textContent.includes('let examples = []')) {
+                    mainScript = script;
+                    break;
+                }
+            }
+            
+            if (mainScript) {
+                // 現在のデータを埋め込むための新しいスクリプトを作成
+                const dataScript = document.createElement('script');
+                dataScript.textContent = `
+                    // 埋め込まれたデータ
+                    window.embeddedData = {
+                        examples: ${JSON.stringify(examples)},
+                        audioUrls: ${JSON.stringify(audioUrls)},
+                        fullAudioUrl: ${JSON.stringify(fullAudioUrl)},
+                        titleSize: ${currentTitleSize},
+                        subtitleSize: ${currentSubtitleSize},
+                        headerImage: ${JSON.stringify(headerImageData)}
+                    };
+                `;
+                
+                // メインスクリプトの前にデータスクリプトを挿入
+                mainScript.parentNode.insertBefore(dataScript, mainScript);
+                
+                // メインスクリプトの内容を修正
+                let scriptContent = mainScript.textContent;
+                
+                // processFiles関数を修正（埋め込まれたデータを使用するバージョン）
+                const modifiedProcessFiles = `
+        // ファイルを処理（埋め込みデータ版）
+        async function processFiles() {
+            // 埋め込まれたデータをチェック
+            if (window.embeddedData) {
+                examples = window.embeddedData.examples;
+                audioUrls = window.embeddedData.audioUrls;
+                fullAudioUrl = window.embeddedData.fullAudioUrl;
+                
+                // タイトルサイズを復元
+                if (window.embeddedData.titleSize) {
+                    setTitleSize(window.embeddedData.titleSize);
+                }
+                
+                // サブタイトルサイズを復元
+                if (window.embeddedData.subtitleSize) {
+                    setSubtitleSize(window.embeddedData.subtitleSize);
+                }
+                
+                // 背景画像を復元
+                if (window.embeddedData.headerImage) {
+                    setHeaderImage(window.embeddedData.headerImage);
+                }
+                
+                console.log('埋め込まれたデータを使用します');
+                console.log(\`例文数: \${examples.length}\`);
+                console.log(\`音声URL数: \${audioUrls.length}\`);
+                
+                // コンテンツを表示
+                displayContent();
+                
+                // アップロードセクションを非表示
+                const uploadSection = document.getElementById('uploadSection');
+                if (uploadSection) {
+                    uploadSection.style.display = 'none';
+                }
+                document.getElementById('contentSection').style.display = 'block';
+                
+                return;
+            }
+            
+            // 元のprocessFiles関数のコード
+            `;
+                
+                // processFiles関数を置き換え
+                scriptContent = scriptContent.replace(
+                    /async function processFiles\(\) {/,
+                    modifiedProcessFiles
+                );
+                
+                // DOMContentLoaded時に埋め込みデータをチェック
+                const initCode = `
+        // DOMの読み込み完了後に初期化
+        window.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            
+            // 埋め込みデータがある場合は自動的に処理
+            if (window.embeddedData) {
+                processFiles();
+            }
+        });`;
+                
+                scriptContent = scriptContent.replace(
+                    /\/\/ DOMの読み込み完了後に初期化[\s\S]*?}\);/,
+                    initCode
+                );
+                
+                mainScript.textContent = scriptContent;
+            }
+            
+            // HTMLを文字列に変換
+            let htmlContent = '<!DOCTYPE html>\n' + htmlClone.outerHTML;
+            
+            htmlContent = htmlContent.split('\n').filter(line => {
+            }).join('\n');
+            
+            // Blobを作成
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            
+            // ダウンロードリンクを作成
+            const downloadLink = document.createElement('a');
+            downloadLink.href = URL.createObjectURL(blob);
+            
+            // ファイル名を設定（タイトルが設定されている場合はそれを使用）
+            const pageTitle = document.getElementById('pageTitle').textContent;
+            const fileName = pageTitle !== 'グロス付きテキストビューア' 
+                ? `${pageTitle}.html` 
+                : 'intex_output.html';
+            
+            downloadLink.download = fileName;
+            
+            // リンクをクリックしてダウンロードを開始
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            
+            // メモリを解放
+            URL.revokeObjectURL(downloadLink.href);
+            
+            showStatus('HTMLファイルのダウンロードを開始しました', 'success');
+        }
+    </script>
+
+
+</body></html>
